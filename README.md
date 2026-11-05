@@ -10,6 +10,7 @@ All my challenge solutions over the years - all written in haskell.
 - `let .. in` - bind values in expression (`where` is related)
 - `<$>` / `fmap` - mapping over things that are Functor
 - `<*>` / `ap` - mapping over things that are Applicative Functor (mapping function lifted to context)
+- `<$` - run the thing, keep this constant instead: `(1, 0) <$ char 'R'`
 - `pure` - lift pure value into monad context
 - `>>=` - map over value held within monad context (`do`, `let` and `<-` notation un-nests this)
 
@@ -28,6 +29,7 @@ All my challenge solutions over the years - all written in haskell.
 - `subsequences` - all subsets of a list
 - `permutations` - all orderings of a list
 - `zip` / `zipWith` - combine two lists element-wise
+- `zipWith f xs (tail xs)` - every pair of neighbours: sorted check `and . zipWith (<=)`, adjacent equals `or . zipWith (==)`, differences `zipWith (-)`
 - `partition` - split list into tuple of (matching, non-matching)
 - `find` - first element matching predicate
 - `elemIndex` - index of first occurrence
@@ -47,19 +49,24 @@ All my challenge solutions over the years - all written in haskell.
 - `member` - check if element exists
 - `insert` / `delete` - add/remove elements
 - `union` / `intersection` / `difference` - set operations
+- `unions` / `intersections` - fold a whole list of sets (`intersections` takes a `NonEmpty`, there is no identity for intersection)
 - `size` - number of elements
 - `null` - check if set is empty
 
 ## Maps (Data.Map)
 
 - `empty` - construct empty Map
-- `fromList` / `toList` - convert between lists and maps `[(k,v)]`
+- `fromList` / `toList` - convert between lists and maps `[(k,v)]` (`fromList` keeps the *last* duplicate key)
+- `fromListWith` - build with a combiner for duplicate keys: `fromListWith min`, `fromListWith (+)` (called as `f new old`)
 - `lookup` - find value by key
+- `findWithDefault` - lookup with a fallback: `findWithDefault 0 k m`
 - `member` - check if key exists
 - `insert` / `delete` - add/remove key-value pairs
 - `adjust` / `update` - modify value at a key
 - `insertWith` - insert with function to combine values if key exists
 - `union` / `intersection` / `difference` - map operations
+- `intersectionWith` - intersect keys and combine the values: `intersectionWith (+) m1 m2`
+- `filter` / `filterWithKey` - drop entries by value / by key and value
 - `keys` / `elems` - get all keys or all values
 - `size` - number of entries
 
@@ -154,15 +161,18 @@ All my challenge solutions over the years - all written in haskell.
 - `forM` / `forM_` - flipped mapM
 - `foldM` - monadic fold (useful for early termination with Either/Maybe or stateful folding with State)
 - `replicateM` / `replicateM_` - repeat monadic action n times
-- `sequence` / `sequence_` - turn `[m a]` into `m [a]` (run actions, collect results)
+- `sequence` / `sequence_` - turn `[m a]` into `m [a]` (run actions, collect results). Works on functions too: `sequence [f, g] x = [f x, g x]`
 
-## Custom Utils (from 2025/app/Handy.hs)
+## Selective (Control.Selective)
 
-- `xy` - parser combinator that returns zero-indexed (x, y) position
-- `num` - parser combinator for reading integers
-- `parse` / `parse'` - run parser or die with colored error messages
-- `puzzle` - fetch puzzle input (downloads and caches from adventofcode.com)
-- `chunkBy` - chunk list by predicate: groups consecutive elements where `p a b` is True
+Between Applicative and Monad: later effects can be skipped based on earlier
+results. On functions it composes predicates; on `IO Bool` the second action
+really doesn't run.
+
+- `<&&>` / `<||>` - combine two `f Bool`: `filter (adjacent <&&> increasing)` (`infixr 3` / `infixr 2`, same as `&&` / `||`)
+- `allS` / `anyS` - n-ary version: `allS id [p, q, r]` over a list of predicates
+- `ifS` / `whenS` - branch on an `f Bool` without needing Monad
+- `fromMaybeS` - default an `f (Maybe a)` with an `f a`
 
 ---
 
@@ -175,6 +185,8 @@ Build a frequency count map from a list.
 ```haskell
 freqmap :: Ord a => [a] -> Map a Int
 freqmap = foldr (\e -> Map.insertWith (+) e 1) Map.empty
+-- or, the same thing in one line:
+freqmap = Map.fromListWith (+) . map (,1)
 ```
 
 ## Early Termination with foldM and Either

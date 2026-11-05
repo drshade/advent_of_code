@@ -7,9 +7,7 @@ import           Prelude              hiding (some)
 import           Text.Megaparsec
 import           Text.Megaparsec.Char
 
-type Range = (Int, Int)
-
-input :: IO Range
+input :: IO (Int, Int)
 input = parse' ((,) <$> num <* char '-' <*> num <* newline <* eof) <$> puzzle Main 2019 4
 
 adjacent, increasing, groupOfTwo :: Ord a => [a] -> Bool
