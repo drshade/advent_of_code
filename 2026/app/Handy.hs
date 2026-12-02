@@ -6,7 +6,7 @@ module Handy where
 
 import qualified Data.ByteString.Char8      as Char8 (pack)
 import qualified Data.ByteString.Lazy.Char8 as LChar8 (unpack)
-import qualified Data.Map                   as Map
+import qualified Data.Map.Strict            as Map
 import           Data.MemoTrie              (HasTrie (..), (:->:))
 import qualified Data.Set                   as Set
 import           Network.HTTP.Client        (httpLbs, newManager, parseRequest,
@@ -24,7 +24,7 @@ import           System.IO                  (IOMode (ReadMode), hGetContents,
 import           Text.Megaparsec            (MonadParsec, ParsecT, getSourcePos,
                                              runParserT, some, sourceColumn,
                                              sourceLine, unPos)
-import           Text.Megaparsec.Char       (digitChar)
+import           Text.Megaparsec.Char       (char, digitChar)
 import           Text.Megaparsec.Error      (errorBundlePretty)
 
 -- Most practically useful Parser in any context
@@ -58,17 +58,6 @@ parse' parser input =
 -- Small handy parser combinators
 --
 
-type XY = (Int, Int)
-
-subtractXY :: XY -> XY -> XY
-subtractXY (x1,y1) (x2,y2) = ((abs $ x1-x2), (abs $ y1-y2))
-
-addXY :: XY -> XY -> XY
-addXY (x1,y1) (x2,y2) = (x1+x2,y1+y2)
-
-manhattan :: XY -> XY -> Int
-manhattan (x1,y1) (x2,y2) = abs (x1 - x2) + abs (y1 - y2)
-
 -- Returns zero-indexed position of the parser (must run BEFORE consuming)
 sourcexy :: MonadParser m => m XY
 sourcexy = (\p -> (unPos (sourceColumn p) - 1, unPos (sourceLine p) - 1)) <$> getSourcePos
@@ -78,6 +67,9 @@ sourcex = (\p -> unPos (sourceColumn p) - 1) <$> getSourcePos
 
 num :: MonadParser m => m Int
 num = read <$> some digitChar
+
+negativenum :: MonadParser m => m Int
+negativenum = (char '-') *> ((*(-1)) <$> num)
 
 printXY :: Char -> (a -> Char) -> Map XY a -> String
 printXY def f m =
@@ -111,7 +103,7 @@ puzzle which year day = do
         download_url = "https://adventofcode.com/" <> show year <> "/day/" <> show day <> "/input"
         downloadFile :: IO ()
         downloadFile = do
-            putStrLn $ "Downloading input for year " <> show year <> " day " <> show day <> " (will be cached)"
+            -- putStrLn $ "Downloading input for year " <> show year <> " day " <> show day <> " (will be cached)"
             cookie <- readFile "cookie.txt"
             req <- parseRequest download_url
             let req0 = req{requestHeaders = [(hCookie, Char8.pack cookie)]}
@@ -129,6 +121,18 @@ puzzle which year day = do
 --
 -- Handy functions
 --
+type XY = (Int, Int)
+
+subtractXY :: XY -> XY -> XY
+subtractXY (x1,y1) (x2,y2) = ((abs $ x1-x2), (abs $ y1-y2))
+
+addXY :: XY -> XY -> XY
+addXY (x1,y1) (x2,y2) = (x1+x2,y1+y2)
+
+manhattan :: XY -> XY -> Int
+manhattan (x1,y1) (x2,y2) = abs (x1 - x2) + abs (y1 - y2)
+
+-- chunk list by some predicate on neighbouring elements
 chunkBy :: (a -> a -> Bool) -> [a] -> [[a]]
 chunkBy _ []       = []
 chunkBy _ [a]      = [[a]]
@@ -142,6 +146,9 @@ divisors n = [x | x <- [1..(n-1)], n `rem` x == 0]
 allEqual :: (Eq a) => [a] -> Bool
 allEqual xs = length (group xs) <= 1
 
+-- count frequency of list elements
+freqs :: Ord a => [a] -> [(a, Int)]
+freqs = sortOn (Down . snd) . Map.toList . Map.fromListWith (+) . fmap (,1)
 
 --
 -- Some extra HasTrie instances

@@ -13,7 +13,7 @@ input = parse' ((,) <$> num <* char '-' <*> num <* newline <* eof) <$> puzzle Ma
 adjacent, increasing, groupOfTwo :: Ord a => [a] -> Bool
 adjacent a = or $ zipWith (==) a $ tail a
 increasing a = and $ zipWith (<=) a $ tail a
-groupOfTwo x = any (== 2) (length <$> group x)
+groupOfTwo = elem 2 . fmap length . group -- there exists a group of length 2
 
 part1, part2 :: IO Int
 part1 = do

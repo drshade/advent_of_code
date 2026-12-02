@@ -9,7 +9,7 @@ build-type: Simple
 extra-doc-files: CHANGELOG.md
 
 common warnings
-  ghc-options: -Wall
+  ghc-options: -Wall -threaded -rtsopts -with-rtsopts=-N
 
 executable aoc2026
   import: warnings
@@ -19,7 +19,11 @@ executable aoc2026
     Day02_2019
     Day03_2019
     Day04_2019
+    Day05_2019
+    Day01
+    Day02
     Handy
+    Fancy
     Play
 
   default-extensions:
@@ -30,7 +34,10 @@ executable aoc2026
 
   build-depends:
     MemoTrie,
+    ansi-terminal,
     astar,
+    async,
+    concurrent-output,
     directory,
     h-raylib,
     hmatrix,
@@ -49,6 +56,7 @@ executable aoc2026
     vector,
     lens,
     containers,
+    template-haskell
 
   hs-source-dirs: app
   default-language: GHC2024
