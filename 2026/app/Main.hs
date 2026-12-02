@@ -14,6 +14,6 @@ main = do
         solutions
         [ 'Day01.part1 ==> 206750750
         , 'Day01.part2 ==> 25145320
-        -- , 'Day02.part1 ==> "Tom"
-        -- , 'Day02.part2 ==> "Bob"
+        , 'Day02.part1 ==> 3362
+        , 'Day02.part2 ==> 5509
         ])
