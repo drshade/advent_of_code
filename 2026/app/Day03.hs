@@ -1,6 +1,6 @@
 module Day03 where
 
-import           Data.Set             hiding (filter)
+import           Data.Set             hiding (drop, filter)
 import           Handy
 import           Prelude              hiding (fromList, some, toList)
 import           Text.Megaparsec
@@ -14,21 +14,16 @@ input = parse' (fromList <$> catMaybes <$> join <$> some p `endBy` newline <* eo
 square :: Set XY -> XY -> XY -> Bool
 square grid (ax,ay) (bx, by) = and [(x,y) `member` grid | x <- [ax,bx], y <- [ay,by]]
 
--- Check all four corners are members of the grid for each possible rotation
-rotsquare :: Set XY -> XY -> XY -> Int
-rotsquare grid (ax,ay) (bx,by) =
-    let rotated step = [(ax+step,ay), (bx,ay+step), (bx-step,by), (ax,by-step)]
-     in length $ filter (\step -> all (`member` grid) $ rotated step) [0..(bx-ax)-1]
-
 part1, part2 :: IO Int
 part1 = do
     grid <- input
     let (maxx, maxy) = (maximum *** maximum) . unzip . toList $ grid
     let expand (x,y) = [(x+a,y+a) | a <- [1..min (maxx-x) (maxy-y)]]
     pure $ length $ concatMap (\p -> filter (square grid p) $ expand p) (toList grid)
-
 part2 = do
     grid <- input
-    let (maxx, maxy) = (maximum *** maximum) . unzip . toList $ grid
-    let expand (x,y) = [(x+a,y+a) | a <- [1..min (maxx-x) (maxy-y)]]
-    pure $ sum $ concatMap (\p -> rotsquare grid p <$> expand p) [(x,y) | x <- [0..maxx], y <- [0..maxy]]
+    -- pair up two points - only look for lines which are right and below
+    let pairs = filter (\((ax,ay),(bx,by)) -> ax <= bx && ay < by) $ pairup $ toList grid
+    -- find their opposite counterparts - completing the square, then just look for those in the grid
+    let opposites ((ax,ay), (bx,by)) = [(bx-dy, by+dx), (ax-dy, ay+dx)] where (dx,dy) = (bx-ax, by-ay)
+    pure $ length $ filter (all (`member` grid) . opposites) pairs

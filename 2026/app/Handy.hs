@@ -150,6 +150,10 @@ allEqual xs = length (group xs) <= 1
 freqs :: Ord a => [a] -> [(a, Int)]
 freqs = sortOn (Down . snd) . Map.toList . Map.fromListWith (+) . fmap (,1)
 
+-- pair up all elements with all other elements lazily (and asymmetrically)
+pairup :: [a] -> [(a,a)]
+pairup input = [(a,b) | (a:bs) <- tails input, b <- bs]
+
 --
 -- Some extra HasTrie instances
 -- One for Set:
