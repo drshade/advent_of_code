@@ -5,15 +5,17 @@ module Main where
 
 import qualified Day01
 import qualified Day02
+import qualified Day03
 import           Fancy
-import           System.IO (BufferMode (NoBuffering), hSetBuffering, stdout)
 
 main :: IO ()
 main = do
-    validatePar $(
+    validate $(
         solutions
         [ 'Day01.part1 ==> 206750750
         , 'Day01.part2 ==> 25145320
         , 'Day02.part1 ==> 3362
         , 'Day02.part2 ==> 5509
+        , 'Day03.part1 ==> 273
+        , 'Day03.part2 ==> 972
         ])

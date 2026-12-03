@@ -1,7 +1,7 @@
 module Fancy where
 
 import           Control.Concurrent.Async   (mapConcurrently_)
-import           GHC.IO.Handle              (hSetBuffering)
+import           GHC.Clock                  (getMonotonicTime)
 import           Language.Haskell.TH        (Exp, Name, Q, listE, nameBase,
                                              nameModule, varE)
 import           Language.Haskell.TH.Syntax (Lift)
@@ -16,9 +16,8 @@ import           System.Console.Regions     (ConsoleRegion,
                                              getConsoleRegion,
                                              openConsoleRegion,
                                              setConsoleRegion)
-import           System.IO                  (BufferMode (..), stdout)
 
-data Solution = forall a. (Eq a, Show a) =>
+data Solution = forall a. (Eq a, Show a, NFData a) =>
     Solution
     { day      :: String
     , part     :: String
@@ -33,40 +32,37 @@ infix 1 ==>
 solutions :: [Q Exp] -> Q Exp
 solutions ss = [| $(listE ss) |]
 
--- Runs validation in serial - one after the next, single threaded
-validate :: [Solution] -> IO ()
-validate ss = do
-    hSetBuffering stdout NoBuffering
-    traverse_ check ss
-    where check :: Solution -> IO ()
-          check (Solution { day,  part,  solver,  expected}) = do
-                putStr $ day <> "." <> part <> " -> "
-                result <- evaluate =<< solver
-                if result == expected then putStrLn "GOOD" else putStrLn "BAD"
-
 -- Runs validation in parallel - multi-threaded and updates the console region cleverly
-validatePar :: [Solution] -> IO ()
-validatePar ss =
+validate :: [Solution] -> IO ()
+validate ss =
     displayConsoleRegions $ do
+        mainRegion <- openConsoleRegion Linear
         regions <- setupRegions
+        setConsoleRegion mainRegion (blue <> "Running all ..." <> reset)
+        start <- getMonotonicTime
         mapConcurrently_ (uncurry run) $ zip regions ss
+        end <- getMonotonicTime
         finishRegions regions
-    where setupRegions :: IO [ConsoleRegion]
-          setupRegions = traverse (const $ openConsoleRegion Linear) ss
-          finishRegions :: [ConsoleRegion] -> IO ()
-          finishRegions regions = traverse_ (\reg -> getConsoleRegion reg >>= finishConsoleRegion reg) regions
-          run :: ConsoleRegion -> Solution -> IO ()
-          run region (Solution { day,  part,  solver,  expected}) = do
+        finishConsoleRegion mainRegion (blue <> printf "Running all took %.1fms" ((end - start) * 1000) <> reset)
+    where
+        setupRegions :: IO [ConsoleRegion]
+        setupRegions = traverse (const $ openConsoleRegion Linear) ss
+        finishRegions :: [ConsoleRegion] -> IO ()
+        finishRegions regions = traverse_ (\reg -> getConsoleRegion reg >>= finishConsoleRegion reg) regions
+        run :: ConsoleRegion -> Solution -> IO ()
+        run region (Solution { day,  part,  solver,  expected}) = do
             setConsoleRegion region (blue <> day <> " " <> part <> reset <> " => "
-                                  <> yellow <> "Checking..."
-                                  <> reset)
-            result <- evaluate =<< solver -- evaluate now
+                                    <> yellow <> "Checking..."
+                                    <> reset)
+            start <- getMonotonicTime
+            result <- evaluate . force =<< solver -- evaluate now, and force the whole answer - not just head
+            end <- getMonotonicTime
             setConsoleRegion region (blue <> day <> " " <> part <> reset <> " => "
-                                  <> if result == expected then (blue <> "Correct")
-                                                           else (red <> "Failed!")
-                                  <> reset)
-          red = setSGRCode [SetColor Foreground Vivid Red]
-          yellow = setSGRCode [SetColor Foreground Vivid Yellow]
-          blue = setSGRCode [SetColor Foreground Vivid Blue]
-          reset = setSGRCode [Reset]
+                                    <> (if result == expected then (blue <> "Correct " <> yellow <> printf "(%.1fms)" ((end - start) * 1000))
+                                                              else (red <> "Failed!"))
+                                    <> reset)
+        red = setSGRCode [SetColor Foreground Vivid Red]
+        yellow = setSGRCode [SetColor Foreground Vivid Yellow]
+        blue = setSGRCode [SetColor Foreground Vivid Blue]
+        reset = setSGRCode [Reset]
 
