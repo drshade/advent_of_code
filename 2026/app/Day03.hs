@@ -23,7 +23,7 @@ part1 = do
 part2 = do
     grid <- input
     -- pair up two points - only look for lines which are right and below
-    let pairs = filter (\((ax,ay),(bx,by)) -> ax <= bx && ay < by) $ pairup $ toList grid
+    let pairs = filter (\((ax,ay),(bx,by)) -> ax <= bx && ay < by) . pairup $ toList grid
     -- find their opposite counterparts - completing the square, then just look for those in the grid
     let opposites ((ax,ay), (bx,by)) = [(bx-dy, by+dx), (ax-dy, ay+dx)] where (dx,dy) = (bx-ax, by-ay)
     pure $ length $ filter (all (`member` grid) . opposites) pairs

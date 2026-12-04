@@ -6,10 +6,11 @@ module Main where
 import qualified Day01
 import qualified Day02
 import qualified Day03
+import qualified Day04
 import           Fancy
 
-main :: IO ()
-main = do
+mainall :: IO ()
+mainall = do
     validate $(
         solutions
         [ 'Day01.part1 ==> 206750750
@@ -18,4 +19,10 @@ main = do
         , 'Day02.part2 ==> 5509
         , 'Day03.part1 ==> 273
         , 'Day03.part2 ==> 972
+        , 'Day04.part1 ==> 8001
+        , 'Day04.part2 ==> 1597
         ])
+
+main :: IO ()
+main = mainall
+

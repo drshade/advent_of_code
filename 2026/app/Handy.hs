@@ -78,7 +78,6 @@ printXY def f m =
         cell xy = maybe def f (Map.lookup xy m)
      in unlines [ [ cell (x, y) | x <- [minx .. maxx] ] | y <- [miny..maxy] ]
 
-
 -- Get the puzzle input, either from disk, or from http first time
 --
 type Year = Int
