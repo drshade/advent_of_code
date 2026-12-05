@@ -1,6 +1,5 @@
 module Day05 where
 
-import           Control.Monad.State
 import           Data.List.Extra      (replace)
 import           Data.Set             hiding (filter, foldr)
 import           Handy
@@ -46,7 +45,7 @@ pressevery ops seen frontier =
                         $ [ proc op display | display <- toList frontier, op <- ops ]
             -- every display adds to the frontier, unless we've seen it already
             frontier' = difference (union frontier displays) seen
-            seen' = union seen displays
+            seen' = union seen $ union frontier displays
          in pressevery ops seen' frontier'
 
 part1, part2 :: IO Int
