@@ -24,6 +24,7 @@ executable aoc2026
     Day02
     Day03
     Day04
+    Day05
     Handy
     Fancy
     Play
@@ -45,6 +46,7 @@ executable aoc2026
     base,
     concurrent-output,
     directory,
+    extra,
     h-raylib,
     hmatrix,
     http-client,

@@ -149,6 +149,12 @@ allEqual xs = length (group xs) <= 1
 freqs :: Ord a => [a] -> [(a, Int)]
 freqs = sortOn (Down . snd) . Map.toList . Map.fromListWith (+) . fmap (,1)
 
+-- all combinations of the input (repeating too)
+-- if you want from 1.. onwards too:
+-- [1..3] >>= combinations ["tom","was","here"]
+combinations :: [a] -> Int -> [[a]]
+combinations input len = replicateM len input
+
 -- pair up all elements with all other elements lazily (and asymmetrically)
 pairup :: [a] -> [(a,a)]
 pairup input = [(a,b) | (a:bs) <- tails input, b <- bs]

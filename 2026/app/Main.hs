@@ -7,6 +7,7 @@ import qualified Day01
 import qualified Day02
 import qualified Day03
 import qualified Day04
+import qualified Day05
 import           Fancy
 
 mainall :: IO ()
@@ -21,6 +22,8 @@ mainall = do
         , 'Day03.part2 ==> 972
         , 'Day04.part1 ==> 8001
         , 'Day04.part2 ==> 1597
+        , 'Day05.part1 ==> 23972
+        , 'Day05.part2 ==> 41361389
         ])
 
 main :: IO ()

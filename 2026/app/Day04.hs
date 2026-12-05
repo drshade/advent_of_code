@@ -1,7 +1,7 @@
 module Day04 where
 
 import           Data.List.Split      (chunksOf)
-import           Handy
+import           Handy                hiding (combinations)
 import           Prelude              hiding (some)
 import           Text.Megaparsec
 import           Text.Megaparsec.Char
