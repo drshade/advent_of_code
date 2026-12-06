@@ -131,6 +131,10 @@ addXY (x1,y1) (x2,y2) = (x1+x2,y1+y2)
 manhattan :: XY -> XY -> Int
 manhattan (x1,y1) (x2,y2) = abs (x1 - x2) + abs (y1 - y2)
 
+-- get the orthoganal directions around a point
+compass :: XY -> [XY]
+compass (x,y) = [(x,y-1), (x+1,y), (x,y+1), (x-1,y)]
+
 -- chunk list by some predicate on neighbouring elements
 chunkBy :: (a -> a -> Bool) -> [a] -> [[a]]
 chunkBy _ []       = []
