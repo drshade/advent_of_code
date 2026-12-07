@@ -128,6 +128,15 @@ subtractXY (x1,y1) (x2,y2) = ((abs $ x1-x2), (abs $ y1-y2))
 addXY :: XY -> XY -> XY
 addXY (x1,y1) (x2,y2) = (x1+x2,y1+y2)
 
+multXY :: XY -> XY -> XY
+multXY (x1,y1) (x2,y2) = (x1*x2,y1*y2)
+
+divXY :: XY -> XY -> XY
+divXY (x1,y1) (x2,y2) = (x1 `div` x2, y1 `div` y2)
+
+negXY :: XY -> XY
+negXY (x,y) = (x*(-1),y*(-1))
+
 manhattan :: XY -> XY -> Int
 manhattan (x1,y1) (x2,y2) = abs (x1 - x2) + abs (y1 - y2)
 

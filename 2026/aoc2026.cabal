@@ -11,6 +11,8 @@ extra-doc-files: CHANGELOG.md
 common warnings
   ghc-options: -Wall -threaded -rtsopts -with-rtsopts=-N -O
 
+
+
 executable aoc2026
   import: warnings
   main-is: Main.hs
@@ -26,6 +28,7 @@ executable aoc2026
     Day04
     Day05
     Day06
+    Day07
     Handy
     Fancy
     Play

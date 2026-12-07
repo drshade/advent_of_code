@@ -1,2 +1,5 @@
 packages: .
 with-compiler: ghc-9.14.1
+
+package h-raylib
+    flags: +ghci
